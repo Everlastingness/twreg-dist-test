@@ -1,0 +1,49 @@
+name: twk-pure
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: accounts
+        default: "1"
+      proxy:
+        description: proxy URL (empty = direct)
+        default: ""
+jobs:
+  run:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: download package (private release)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.PRIVATE_REPO_ACCESS_KEY }}
+        run: |
+          curl.exe -L -sS -H "Authorization: token $env:GH_TOKEN" -H "Accept: application/octet-stream" -o twk.zip "https://api.github.com/repos/xbox-cn/tw-kasada-pow/releases/assets/844420519"
+          Expand-Archive twk.zip -DestinationPath . -Force
+          Get-ChildItem
+      - name: deps
+        run: python -m pip install -r tw-kasada-pow/requirements.txt
+      - name: run pure
+        shell: pwsh
+        run: |
+          cd tw-kasada-pow
+          python twreg.py --proxy "${{ inputs.proxy }}" --count "${{ inputs.count }}" --retries 3 2>&1 | Tee-Object -FilePath twk_ga.log
+      - name: upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: twk-result
+          path: |
+            tw-kasada-pow/accounts.txt
+            tw-kasada-pow/twk_ga.log
+            tw-kasada-pow/solve-api.log
+          if-no-files-found: warn
