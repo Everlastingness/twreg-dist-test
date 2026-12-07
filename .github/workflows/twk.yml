@@ -39,6 +39,8 @@ jobs:
           path: code
       - name: warp + run pure
         shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           pwsh -NoProfile -File code/scripts/setup_egress.ps1 -Core awg -Port 7890
           cd tw-kasada-pow
