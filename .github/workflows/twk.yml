@@ -36,6 +36,7 @@ jobs:
       PYTHONUTF8: "1"
       PYTHONIOENCODING: utf-8
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -49,6 +50,8 @@ jobs:
         run: |
           curl.exe -L -sS -H "Authorization: token $env:GH_TOKEN" -H "Accept: application/octet-stream" -o twk.zip "https://api.github.com/repos/xbox-cn/tw-kasada-pow/releases/assets/844420519"
           Expand-Archive twk.zip -DestinationPath . -Force
+      - name: patch batch resilience
+        run: python .github/scripts/patch_twk.py tw-kasada-pow/twreg.py
       - name: deps
         run: python -m pip install -r tw-kasada-pow/requirements.txt
       - name: checkout egress scripts
