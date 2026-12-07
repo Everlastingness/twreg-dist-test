@@ -22,7 +22,7 @@ jobs:
         env:
           N: ${{ inputs.jobs }}
         run: |
-          M=$(python3 -c "import json,os;n=max(1,min(32,int(os.environ.get('N') or 1)));print(json.dumps({"job": list(range(n))}))")
+          M=$(python3 -c "import json,os;n=max(1,min(32,int(os.environ.get('N') or 1)));print(json.dumps(dict(job=list(range(n)))))")
           echo "matrix=$M" >> "$GITHUB_OUTPUT"
           echo "matrix=$M"
   run:
