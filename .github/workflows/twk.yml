@@ -2,16 +2,36 @@ name: twk-pure
 on:
   workflow_dispatch:
     inputs:
+      jobs:
+        description: parallel jobs
+        default: "3"
       count:
-        description: accounts
-        default: "1"
+        description: accounts per job
+        default: "15"
       proxy:
         description: proxy URL
         default: "http://127.0.0.1:7890"
 jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.gen.outputs.matrix }}
+    steps:
+      - name: build matrix
+        id: gen
+        env:
+          N: ${{ inputs.jobs }}
+        run: |
+          M=$(python3 -c "import json,os;n=max(1,min(32,int(os.environ.get('N') or 1)));print(json.dumps(list(range(n))))")
+          echo "matrix=$M" >> "$GITHUB_OUTPUT"
+          echo "matrix=$M"
   run:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     env:
       PYTHONUTF8: "1"
       PYTHONIOENCODING: utf-8
@@ -49,7 +69,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: twk-result
+          name: twk-result-${{ matrix.job }}
           path: |
             tw-kasada-pow/accounts.txt
             tw-kasada-pow/twk_ga.log
