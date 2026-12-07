@@ -6,8 +6,8 @@ on:
         description: accounts
         default: "1"
       proxy:
-        description: proxy URL (empty = direct)
-        default: ""
+        description: proxy URL
+        default: "http://127.0.0.1:7890"
 jobs:
   run:
     runs-on: windows-latest
@@ -29,12 +29,18 @@ jobs:
         run: |
           curl.exe -L -sS -H "Authorization: token $env:GH_TOKEN" -H "Accept: application/octet-stream" -o twk.zip "https://api.github.com/repos/xbox-cn/tw-kasada-pow/releases/assets/844420519"
           Expand-Archive twk.zip -DestinationPath . -Force
-          Get-ChildItem
       - name: deps
         run: python -m pip install -r tw-kasada-pow/requirements.txt
-      - name: run pure
+      - name: checkout egress scripts
+        uses: actions/checkout@v4
+        with:
+          repository: Everlastingness/runner-dist
+          ref: main
+          path: code
+      - name: warp + run pure
         shell: pwsh
         run: |
+          pwsh -NoProfile -File code/scripts/setup_egress.ps1 -Core awg -Port 7890
           cd tw-kasada-pow
           python twreg.py --proxy "${{ inputs.proxy }}" --count "${{ inputs.count }}" --retries 3 2>&1 | Tee-Object -FilePath twk_ga.log
       - name: upload
