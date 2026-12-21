@@ -47,7 +47,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.PRIVATE_REPO_ACCESS_KEY }}
         run: |
-          curl.exe -L -sS -H "Authorization: token $env:GH_TOKEN" -H "Accept: application/octet-stream" -o twk.zip "https://api.github.com/repos/xbox-cn/tw-kasada-pow/releases/assets/844420519"
+          curl.exe -L -sS -H "Authorization: token $env:GH_TOKEN" -H "Accept: application/octet-stream" -o twk.zip "https://api.github.com/repos/xbox-cn/tw-kasada-pow/releases/assets/854954902"
           Expand-Archive twk.zip -DestinationPath . -Force
       - name: deps
         run: python -m pip install -r tw-kasada-pow/requirements.txt
@@ -58,7 +58,7 @@ jobs:
           ref: main
           path: code
       - name: patch batch resilience
-        run: python code/scripts/twk_patch.py tw-kasada-pow/twreg.py
+        run: python code/scripts/twk_patch_v101.py tw-kasada-pow/twreg.py
       - name: install patched solver (2026-12-22 wrapper)
         shell: pwsh
         env:
