@@ -59,6 +59,14 @@ jobs:
           path: code
       - name: patch batch resilience
         run: python code/scripts/twk_patch.py tw-kasada-pow/twreg.py
+      - name: install patched solver (2026-12-22 wrapper)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl.exe -L -sS -H "Authorization: token $env:GH_TOKEN" -H "Accept: application/octet-stream" -o tw-kasada-pow/solver/kasada.exe "https://api.github.com/repos/Everlastingness/twreg-dist-test/releases/assets/917869305"
+          curl.exe -L -sS -H "Authorization: token $env:GH_TOKEN" -H "Accept: application/octet-stream" -o tw-kasada-pow/solver/solve-api.exe "https://api.github.com/repos/Everlastingness/twreg-dist-test/releases/assets/917886926"
+          Get-Item tw-kasada-pow/solver/kasada.exe,tw-kasada-pow/solver/solve-api.exe | Select-Object Name,Length
       - name: warp + run pure
         shell: pwsh
         env:
